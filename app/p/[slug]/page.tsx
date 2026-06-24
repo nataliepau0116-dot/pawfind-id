@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft, HeartPulse, MapPin, Phone, ShieldCheck, Stethoscope } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { PetPhoto } from "@/components/pet-photo";
+import { UniqueIdAutoRefresh } from "@/components/unique-id-auto-refresh";
+import { UniqueIdPanel } from "@/components/unique-id-panel";
 import { formatPetDescription, makeWhatsAppLink } from "@/lib/pets";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Pet } from "@/lib/types";
+import { getCurrentPetUniqueId } from "@/lib/unique-id";
 
 export const dynamic = "force-dynamic";
 
@@ -59,11 +62,13 @@ export default async function PublicPetPage({ params }: PublicPetPageProps) {
     notFound();
   }
 
+  const uniqueId = getCurrentPetUniqueId(pet.id);
   const whatsappLink = makeWhatsAppLink(pet);
   const phone = pet.phone || pet.whatsapp;
 
   return (
     <main className={pet.is_lost ? "min-h-screen bg-red-50" : "min-h-screen"}>
+      <UniqueIdAutoRefresh windowEndsAt={uniqueId.windowEndsAt} />
       <header className="container-page flex items-center justify-between py-5">
         <Brand />
         <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-ink/60">
@@ -72,7 +77,11 @@ export default async function PublicPetPage({ params }: PublicPetPageProps) {
         </Link>
       </header>
 
-      {pet.is_lost ? <LostPetView pet={pet} whatsappLink={whatsappLink} phone={phone} /> : <SafePetView pet={pet} whatsappLink={whatsappLink} phone={phone} />}
+      {pet.is_lost ? (
+        <LostPetView pet={pet} uniqueId={uniqueId.code} whatsappLink={whatsappLink} phone={phone} />
+      ) : (
+        <SafePetView pet={pet} uniqueId={uniqueId.code} />
+      )}
     </main>
   );
 }
@@ -98,7 +107,24 @@ function ContactButtons({ whatsappLink, phone, urgent = false }: { whatsappLink:
   );
 }
 
-function PetFacts({ pet }: { pet: Pet }) {
+function EmergencyContactDetails({ pet, phone }: { pet: Pet; phone?: string | null }) {
+  return (
+    <div className="mt-5 grid gap-3 rounded-lg bg-red-50 p-4 sm:grid-cols-2">
+      <div>
+        <p className="text-xs font-black uppercase text-ink/45">Owner</p>
+        <p className="mt-1 text-lg font-black text-ink">{pet.owner_name || "Owner"}</p>
+      </div>
+      {phone ? (
+        <div>
+          <p className="text-xs font-black uppercase text-ink/45">Phone</p>
+          <p className="mt-1 text-lg font-black text-ink">{phone}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PetFacts({ pet, showLastSeen = false }: { pet: Pet; showLastSeen?: boolean }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {formatPetDescription(pet) ? (
@@ -107,7 +133,7 @@ function PetFacts({ pet }: { pet: Pet }) {
           <p className="mt-1 font-semibold text-ink">{formatPetDescription(pet)}</p>
         </div>
       ) : null}
-      {pet.last_seen_area ? (
+      {showLastSeen && pet.last_seen_area ? (
         <div className="rounded-lg border border-ink/10 bg-white p-4">
           <p className="inline-flex items-center gap-2 text-xs font-black uppercase text-ink/40">
             <MapPin size={15} aria-hidden />
@@ -129,7 +155,7 @@ function PetFacts({ pet }: { pet: Pet }) {
   );
 }
 
-function SafePetView({ pet, whatsappLink, phone }: { pet: Pet; whatsappLink: string | null; phone?: string | null }) {
+function SafePetView({ pet, uniqueId }: { pet: Pet; uniqueId: string }) {
   return (
     <section className="container-page grid gap-8 pb-12 md:grid-cols-[0.9fr_1.1fr] md:items-start">
       <PetPhoto src={pet.photo_url} name={pet.name} priority />
@@ -140,21 +166,23 @@ function SafePetView({ pet, whatsappLink, phone }: { pet: Pet; whatsappLink: str
         </p>
         <h1 className="mt-4 text-5xl font-black leading-tight text-ink">{pet.name}</h1>
         <p className="mt-3 text-lg leading-8 text-ink/68">
-          {pet.about || "This is a verified public pet profile. Please contact the owner if this dog needs help."}
+          {pet.about || "This is a verified public pet profile. Contact details are hidden while this dog is marked safe."}
         </p>
         <div className="mt-6">
-          <ContactButtons whatsappLink={whatsappLink} phone={phone} />
+          <UniqueIdPanel
+            code={uniqueId}
+            helperText="This code refreshes every 5 minutes. The owner can use it to confirm you are viewing the current public profile."
+          />
         </div>
         <div className="mt-6">
           <PetFacts pet={pet} />
         </div>
-        {pet.owner_name ? <p className="mt-5 text-sm font-semibold text-ink/50">Owner: {pet.owner_name}</p> : null}
       </div>
     </section>
   );
 }
 
-function LostPetView({ pet, whatsappLink, phone }: { pet: Pet; whatsappLink: string | null; phone?: string | null }) {
+function LostPetView({ pet, uniqueId, whatsappLink, phone }: { pet: Pet; uniqueId: string; whatsappLink: string | null; phone?: string | null }) {
   return (
     <section className="container-page pb-12">
       <div className="rounded-lg border-2 border-coral bg-white p-4 shadow-soft sm:p-6">
@@ -180,14 +208,20 @@ function LostPetView({ pet, whatsappLink, phone }: { pet: Pet; whatsappLink: str
             <p className="mt-3 text-lg leading-8 text-ink/72">
               {pet.lost_message || "Please keep this dog safe and contact the owner immediately. Do not chase if the dog looks scared."}
             </p>
+            <EmergencyContactDetails pet={pet} phone={phone} />
             <div className="mt-5">
               <ContactButtons whatsappLink={whatsappLink} phone={phone} urgent />
             </div>
           </div>
           <div className="mt-6">
-            <PetFacts pet={pet} />
+            <UniqueIdPanel
+              code={uniqueId}
+              helperText="This code refreshes every 5 minutes. Share it with the owner so they can verify you are viewing the current profile."
+            />
           </div>
-          {pet.owner_name ? <p className="mt-5 text-sm font-semibold text-ink/50">Owner: {pet.owner_name}</p> : null}
+          <div className="mt-6">
+            <PetFacts pet={pet} showLastSeen />
+          </div>
         </div>
       </div>
     </section>
@@ -216,9 +250,11 @@ function DemoPetPage() {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
   };
+  const uniqueId = getCurrentPetUniqueId(demoPet.id);
 
   return (
     <main className="min-h-screen">
+      <UniqueIdAutoRefresh windowEndsAt={uniqueId.windowEndsAt} />
       <header className="container-page flex items-center justify-between py-5">
         <Brand />
         <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-ink/60">
@@ -226,7 +262,7 @@ function DemoPetPage() {
           Home
         </Link>
       </header>
-      <SafePetView pet={demoPet} whatsappLink={makeWhatsAppLink(demoPet)} phone={demoPet.phone} />
+      <SafePetView pet={demoPet} uniqueId={uniqueId.code} />
     </main>
   );
 }

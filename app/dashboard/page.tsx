@@ -4,10 +4,13 @@ import { toggleLostAction } from "@/app/actions/pets";
 import { Notice } from "@/components/notice";
 import { PetPhoto } from "@/components/pet-photo";
 import { SubmitButton } from "@/components/submit-button";
+import { UniqueIdAutoRefresh } from "@/components/unique-id-auto-refresh";
+import { UniqueIdPanel } from "@/components/unique-id-panel";
 import { requireUser } from "@/lib/auth";
 import { formatPetDescription, getPublicPetUrl, getRequestSiteUrl } from "@/lib/pets";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Pet } from "@/lib/types";
+import { getCurrentPetUniqueId, getUniqueIdWindow } from "@/lib/unique-id";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +23,8 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const user = await requireUser();
   const admin = createAdminClient();
   const siteUrl = await getRequestSiteUrl();
+  const now = new Date();
+  const { windowEndsAt } = getUniqueIdWindow(now);
   const { data: pets } = await admin
     .from("pets")
     .select("*")
@@ -29,11 +34,14 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
   return (
     <section className="container-page py-8 sm:py-10">
+      {pets?.length ? <UniqueIdAutoRefresh windowEndsAt={windowEndsAt} /> : null}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-bold uppercase text-teal">Owner dashboard</p>
           <h1 className="mt-2 text-3xl font-black text-ink sm:text-4xl">Your dog profiles</h1>
-          <p className="mt-2 max-w-2xl text-ink/62">Create public QR pages, keep contact details current, and switch to lost mode when time matters.</p>
+          <p className="mt-2 max-w-2xl text-ink/62">
+            Create public QR pages, keep contact details current, and verify finders with a Unique ID that refreshes every 5 minutes.
+          </p>
         </div>
         <Link href="/dashboard/pets/new" className="btn-primary">
           <Plus size={18} aria-hidden />
@@ -61,6 +69,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           {pets.map((pet) => {
             const publicUrl = getPublicPetUrl(siteUrl, pet.slug);
             const toggleAction = toggleLostAction.bind(null, pet.id);
+            const uniqueId = getCurrentPetUniqueId(pet.id, now);
 
             return (
               <article key={pet.id} className="panel overflow-hidden">
@@ -75,6 +84,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                     </div>
                     <p className="mt-2 line-clamp-2 text-sm leading-6 text-ink/60">{formatPetDescription(pet) || pet.last_seen_area || "Profile details pending"}</p>
                     <p className="mt-3 break-all rounded-lg bg-mist px-3 py-2 text-xs font-semibold text-ink/60">{publicUrl}</p>
+                    <div className="mt-3">
+                      <UniqueIdPanel
+                        compact
+                        code={uniqueId.code}
+                        helperText="Ask a finder to read this code aloud. It must match the current public profile and refreshes every 5 minutes."
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="grid gap-2 border-t border-ink/10 p-4 sm:grid-cols-3">

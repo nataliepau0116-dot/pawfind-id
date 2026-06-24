@@ -34,6 +34,7 @@ type PetFormFields =
 function readPetForm(formData: FormData): PetFormFields {
   const name = cleanText(formData.get("name"), 90);
   const wantedSlug = normalizeSlug(String(formData.get("slug") ?? name ?? ""));
+  const ownerName = cleanText(formData.get("owner_name"), 120);
   const whatsapp = cleanText(formData.get("whatsapp"), 40);
   const phone = cleanText(formData.get("phone"), 40);
 
@@ -43,6 +44,10 @@ function readPetForm(formData: FormData): PetFormFields {
 
   if (!wantedSlug || wantedSlug.length < 3) {
     return { ok: false, error: "Choose a URL slug with at least 3 letters or numbers." };
+  }
+
+  if (!ownerName) {
+    return { ok: false, error: "Add an owner name for emergency contact in lost mode." };
   }
 
   if (!whatsapp && !phone) {
@@ -61,7 +66,7 @@ function readPetForm(formData: FormData): PetFormFields {
     last_seen_area: cleanText(formData.get("last_seen_area"), 160),
     about: cleanLongText(formData.get("about"), 1200),
     medical_notes: cleanLongText(formData.get("medical_notes"), 800),
-    owner_name: cleanText(formData.get("owner_name"), 120),
+    owner_name: ownerName,
     whatsapp,
     phone,
     is_lost: formData.get("is_lost") === "on",

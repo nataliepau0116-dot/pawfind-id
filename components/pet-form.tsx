@@ -20,15 +20,15 @@ export function PetForm({ action, pet }: PetFormProps) {
           <input name="slug" required defaultValue={pet?.slug ?? ""} className="field-input" placeholder="milo-jakarta" />
         </label>
         <label>
-          <span className="field-label">Owner name shown publicly</span>
-          <input name="owner_name" defaultValue={pet?.owner_name ?? ""} className="field-input" placeholder="Nadia" />
+          <span className="field-label">Owner name for lost mode</span>
+          <input name="owner_name" required defaultValue={pet?.owner_name ?? ""} className="field-input" placeholder="Nadia" />
         </label>
         <label>
-          <span className="field-label">WhatsApp number</span>
+          <span className="field-label">WhatsApp number for lost mode</span>
           <input name="whatsapp" defaultValue={pet?.whatsapp ?? ""} className="field-input" placeholder="0812 3456 7890" />
         </label>
         <label>
-          <span className="field-label">Phone number</span>
+          <span className="field-label">Phone number for lost mode</span>
           <input name="phone" defaultValue={pet?.phone ?? ""} className="field-input" placeholder="0812 3456 7890" />
         </label>
         <label>
