@@ -88,7 +88,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                       <UniqueIdPanel
                         compact
                         code={uniqueId.code}
-                        helperText="Ask a finder to read this code aloud. It must match the current public profile and refreshes every 5 minutes."
+                        helperText="This code refreshes every 5 minutes. Ask the finder to read it aloud to verify they found your pet."
                       />
                     </div>
                   </div>

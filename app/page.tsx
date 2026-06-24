@@ -39,12 +39,12 @@ export default function HomePage() {
 
       <section className="container-page grid gap-10 pb-12 pt-4 md:grid-cols-[1fr_0.86fr] md:items-center md:pb-20 md:pt-10">
         <div>
-          <p className="inline-flex rounded-full bg-teal/10 px-3 py-1 text-sm font-bold text-teal">QR pet identity for Indonesia</p>
+          <p className="inline-flex rounded-full bg-teal/10 px-3 py-1 text-sm font-bold text-teal">QR pet identity for Southeast Asia</p>
           <h1 className="mt-5 max-w-3xl text-5xl font-black leading-[1.02] text-ink sm:text-6xl">
             PawFind ID
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-8 text-ink/68">
-            Give every dog a public profile with a scannable QR code. When a dog is missing, switch the profile to an urgent lost-dog page instantly.
+Give every pet a public profile with a scannable QR code. When a pet goes missing, switch the profile to an urgent lost-pet page instantly.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link href="/signup" className="btn-primary">
