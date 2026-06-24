@@ -51,7 +51,7 @@ Give every pet a public profile with a scannable QR code. When a pet goes missin
               Create your first profile
               <ArrowRight size={18} aria-hidden />
             </Link>
-            <Link href="/p/demo-milo" className="btn-secondary">
+            <Link href="/p/demo-tempura" className="btn-secondary">
               View sample profile
             </Link>
           </div>
@@ -84,7 +84,7 @@ Give every pet a public profile with a scannable QR code. When a pet goes missin
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-black uppercase text-coral">Lost mode ready</p>
-                <p className="mt-1 text-lg font-black text-ink">Milo, Kemang</p>
+                <p className="mt-1 text-lg font-black text-ink">Tempura, Manila</p>
               </div>
               <span className="grid h-14 w-14 place-items-center rounded-lg bg-ink text-white">
                 <QrCode size={28} aria-hidden />
