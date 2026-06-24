@@ -13,11 +13,11 @@ export function PetForm({ action, pet }: PetFormProps) {
       <div className="grid gap-5 sm:grid-cols-2">
         <label>
           <span className="field-label">Dog name</span>
-          <input name="name" required defaultValue={pet?.name ?? ""} className="field-input" placeholder="Milo" />
+          <input name="name" required defaultValue={pet?.name ?? ""} className="field-input" placeholder="Tempura" />
         </label>
         <label>
           <span className="field-label">Public URL slug</span>
-          <input name="slug" required defaultValue={pet?.slug ?? ""} className="field-input" placeholder="milo-jakarta" />
+          <input name="slug" required defaultValue={pet?.slug ?? ""} className="field-input" placeholder="tempura-jakarta" />
         </label>
         <label>
           <span className="field-label">Owner name for lost mode</span>
@@ -109,7 +109,7 @@ export function PetForm({ action, pet }: PetFormProps) {
             defaultValue={pet?.lost_message ?? ""}
             rows={3}
             className="field-input"
-            placeholder="Please keep Milo safe and contact me immediately. Reward available."
+            placeholder="Please keep Tempura safe and contact me immediately. Reward available."
           />
         </label>
       </div>
